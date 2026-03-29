@@ -10,6 +10,7 @@
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { width: 100%; height: 100%; }
+
     body {
       background-color: #EDEAE3;
       color: #2B2B2B;
@@ -17,6 +18,17 @@
       min-height: 100vh;
       overflow: hidden;
     }
+
+    /* ── Ambient canvas ── */
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ── */
     .header {
       position: fixed;
       top: 72px;
@@ -24,10 +36,18 @@
       display: flex;
       align-items: center;
       gap: 18px;
+      z-index: 10;
     }
     .logo { width: 68px; height: 68px; flex-shrink: 0; }
     .logo svg { width: 68px; height: 68px; }
-    .intro { font-size: 20px; font-weight: 400; line-height: 1.6; color: #2B2B2B; }
+    .intro {
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.6;
+      color: #2B2B2B;
+    }
+
+    /* ── Nav buttons ── */
     .nav-btn {
       position: fixed;
       border: 4px solid #1C1C1C;
@@ -40,31 +60,141 @@
       text-transform: uppercase;
       padding: 10px 16px;
       cursor: pointer;
-      background: #ffffff;
+      background: transparent;
       transition: background 0.2s, color 0.2s;
       display: inline-block;
+      z-index: 10;
     }
     .nav-btn:hover { background: #1C1C1C; color: #ffffff; }
-    .nav-btn.active { background: #1C1C1C; color: #ffffff; }
-    .nav-work { top: 22px; right: 22px; }
-    .nav-info { bottom: 22px; right: 22px; }
-    .nav-contact { bottom: 22px; left: 22px; writing-mode: vertical-rl; transform: rotate(180deg); padding: 12px 8px; transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s; }
-    .nav-contact.open { transform: rotate(270deg); }
-    .hero {
-      display: flex;
-      align-items: center;
-      min-height: 100vh;
-      padding-left: 13vw;
+    .nav-btn.active { background: #ffffff; color: #1C1C1C; pointer-events: none; }
+    /* Corner bracket active indicator — matches Component 1.svg */
+    .nav-info.active {
+      position: fixed; /* keep stacking context */
+      overflow: visible;
     }
-    .placeholder {
-      font-size: clamp(28px, 3vw, 42px);
-      font-weight: 400;
-      color: #9B9690;
-      letter-spacing: -0.01em;
+    .nav-info.active::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: -11px;
+      width: 33px;
+      height: 32px;
+      border-top: 4px solid #1C1C1C;
+      border-left: 4px solid #1C1C1C;
+      pointer-events: none;
+    }
+    .nav-work    { top: 22px; right: 22px; }
+    .nav-info    { bottom: 22px; right: 22px; }
+    .nav-contact {
+      bottom: 22px; left: 22px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      padding: 12px 8px;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
+    }
+    .nav-contact.open { transform: rotate(270deg); }
+
+    /* ── Main content ── */
+    .content {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: calc(12.5% + 56px);
+      padding-right: 80px;
+      padding-top: 60px;
+      z-index: 5;
+    }
+
+    .last-updated {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.05em;
+      color: #2B2B2B;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    .bio {
+      font-size: clamp(22px, 3.0vw, 48px);
+      font-weight: 500;
+      line-height: 1.15;
+      color: #2B2B2B;
+      max-width: 860px;
+      margin-bottom: 48px;
+    }
+
+    /* ── Bottom note ── */
+    .bottom-note {
+      display: flex;
+      align-items: flex-end;
+      gap: 28px;
+      max-width: 760px;
+    }
+
+    .photo-placeholder {
+      width: 158px;
+      height: 158px;
+      background: #ffffff;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .photo-placeholder::after {
+      content: '';
+      position: absolute;
+      top: 12px; left: 12px;
+      right: 12px; bottom: 12px;
+      background: #D9D9D9;
+    }
+
+    .note-text {
+      font-size: clamp(15px, 1.6vw, 24px);
+      font-weight: 500;
+      line-height: 1.4;
+      color: #2B2B2B;
+      padding-bottom: 4px;
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 768px) {
+      body { min-height: 100dvh; overflow-y: auto; }
+      .header { top: 24px; left: 24px; gap: 14px; }
+      .logo { width: 48px; height: 48px; }
+      .logo svg { width: 48px; height: 48px; }
+      .intro { font-size: 15px; }
+      .nav-btn { font-size: 13px; border-width: 2px; padding: 8px 12px; }
+      .nav-work    { top: 16px; right: 16px; }
+      .nav-info    { bottom: 16px; right: 16px; }
+      .nav-contact { bottom: 16px; left: 16px; padding: 10px 6px; }
+      .content {
+        position: relative;
+        padding-left: 24px;
+        padding-right: 60px;
+        padding-top: 140px;
+        padding-bottom: 100px;
+        min-height: 100dvh;
+        justify-content: flex-start;
+      }
+      .photo-placeholder { width: 100px; height: 100px; }
+    }
+
+    @media (max-width: 480px) {
+      .header { top: 20px; left: 20px; gap: 12px; }
+      .logo { width: 40px; height: 40px; }
+      .logo svg { width: 40px; height: 40px; }
+      .intro { font-size: 13px; }
+      .nav-btn { font-size: 11px; padding: 7px 10px; }
+      .bottom-note { flex-direction: column; align-items: flex-start; gap: 16px; }
     }
   </style>
 </head>
 <body>
+
+  <canvas id="bg-canvas"></canvas>
 
   <header class="header">
     <a href="index.html" class="logo">
@@ -82,17 +212,74 @@
 
   <a href="work.html" class="nav-btn nav-work">WORK</a>
   <a href="info.html" class="nav-btn nav-info active">INFO</a>
-  <a href="contact.html" class="nav-btn nav-contact">CONTACT</a>
+  <a href="contact.html" class="nav-btn nav-contact" id="contactBtn">CONTACT</a>
 
-  <main class="hero">
-    <p class="placeholder">Info coming soon.</p>
+  <main class="content">
+    <p class="last-updated">Last updated: March 2026</p>
+    <p class="bio">For 20+ years I've helped craft and launch B2C &amp; B2B products across a range of industries. I'm fortunate to have worked at the early stages with ambitious startups as well as with global brands. Today, I lead an ambitious team of designers at Shopify. I'm Boston based.</p>
+    <div class="bottom-note">
+      <div class="photo-placeholder"></div>
+      <p class="note-text">This website was created using Claude Code.<br>I sketched the idea with pencil and a notebook.</p>
+    </div>
   </main>
 
   <script>
-    document.querySelector('.nav-contact').addEventListener('click', function(e) {
+    // ── Ambient background particles ──
+    let dpr = window.devicePixelRatio || 1;
+    let W   = window.innerWidth;
+    let H   = window.innerHeight;
+
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx    = bgCanvas.getContext('2d');
+
+    function setupBgCanvas() {
+      bgCanvas.width  = W * dpr;
+      bgCanvas.height = H * dpr;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    setupBgCanvas();
+
+    const bgParticles = Array.from({ length: 200 }, () => ({
+      x:  Math.random() * W,
+      y:  Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: (Math.random() - 0.5) * 0.5,
+      r:  0.8 + Math.random() * 1.4,
+      a:  0.08 + Math.random() * 0.18,
+    }));
+
+    function drawBg() {
+      bgCtx.clearRect(0, 0, W, H);
+      for (const p of bgParticles) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(43, 43, 43, ${p.a})`;
+        bgCtx.fill();
+      }
+      requestAnimationFrame(drawBg);
+    }
+    drawBg();
+
+    // ── CONTACT button spring + navigate ──
+    document.getElementById('contactBtn').addEventListener('click', function(e) {
       e.preventDefault();
       this.classList.add('open');
-      setTimeout(() => { window.location.href = this.href; }, 600);
+      setTimeout(() => { window.location.href = 'contact.html'; }, 600);
+    });
+
+    // ── Resize ──
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        dpr = window.devicePixelRatio || 1;
+        W   = window.innerWidth;
+        H   = window.innerHeight;
+        setupBgCanvas();
+      }, 150);
     });
   </script>
 

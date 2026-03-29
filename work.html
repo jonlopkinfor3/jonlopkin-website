@@ -40,12 +40,27 @@
       text-transform: uppercase;
       padding: 10px 16px;
       cursor: pointer;
-      background: #ffffff;
+      background: transparent;
       transition: background 0.2s, color 0.2s;
       display: inline-block;
     }
     .nav-btn:hover { background: #1C1C1C; color: #ffffff; }
-    .nav-btn.active { background: #1C1C1C; color: #ffffff; }
+    .nav-btn.active { background: #ffffff; color: #1C1C1C; pointer-events: none; }
+    /* Corner bracket active indicator — matches Component 2.svg */
+    .nav-work.active {
+      overflow: visible;
+    }
+    .nav-work.active::before {
+      content: '';
+      position: absolute;
+      bottom: -15px;
+      left: -15px;
+      width: 32px;
+      height: 32px;
+      border-bottom: 4px solid #1C1C1C;
+      border-left: 4px solid #1C1C1C;
+      pointer-events: none;
+    }
     .nav-work { top: 22px; right: 22px; }
     .nav-info { bottom: 22px; right: 22px; }
     .nav-contact { bottom: 22px; left: 22px; writing-mode: vertical-rl; transform: rotate(180deg); padding: 12px 8px; transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s; }
