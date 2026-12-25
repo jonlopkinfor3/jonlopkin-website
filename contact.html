@@ -11,7 +11,7 @@
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { width: 100%; height: 100%; }
     body {
-      background-color: #EDEAE3;
+      background-color: #F4F4F4;
       font-family: 'DM Sans', sans-serif;
       min-height: 100vh;
       overflow: hidden;
@@ -28,58 +28,96 @@
     }
     body.open .overlay { transform: translateX(0); }
 
-    /* ── Header ── */
+    /* ── Window frame ── */
+    .frame {
+      position: fixed;
+      inset: 4px;
+      border-radius: 4px;
+      box-shadow: 0 0 0 8px #EBEBEB; /* fills the 4px edge, corners included */
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* ── Header: logo, greeting, nav ── */
+    :root {
+      --pad-left: clamp(24px, 7.7vw, 111px);
+      --pad-right: clamp(24px, 7.15vw, 103px);
+      --text-left: calc(var(--pad-left) + 84px); /* greeting, divider and page content line up here */
+      --header-height: 179px;                    /* down to the divider's bottom edge */
+    }
     .header {
       position: fixed;
-      top: 72px;
-      left: 100px;
+      top: 54px;
+      left: var(--pad-left);
+      right: var(--pad-right);
       display: flex;
       align-items: center;
-      gap: 18px;
-      z-index: 10;
+      z-index: 20;
+      pointer-events: none; /* let scrolling through to the page */
     }
-    .logo { width: 68px; height: 68px; flex-shrink: 0; }
-    .logo svg { width: 68px; height: 68px; }
-    .logo circle { transition: fill 0.5s ease; }
-    .logo path   { transition: fill 0.5s ease; }
-    body.open .logo circle { fill: #ffffff; }
-    body.open .logo path   { fill: #1C1C1C; }
+    .header a { pointer-events: auto; }
+    .header::after { /* divider, running off the right edge */
+      content: '';
+      position: absolute;
+      top: 123px;
+      left: 84px;
+      right: calc(var(--pad-right) * -1);
+      height: 2px;
+      background: var(--rule, #EBEBEB);
+      transition: background 0.4s ease;
+    }
+
+    .logo { width: 60px; height: 60px; flex-shrink: 0; }
+    .logo svg { display: block; width: 100%; height: 100%; }
+    .logo circle, .logo path { transition: fill 0.4s ease; }
 
     .intro {
-      font-size: 20px;
+      margin-left: 24px;
+      font-size: 16px;
       font-weight: 400;
-      line-height: 1.6;
-      color: #2B2B2B;
-      transition: color 0.5s ease;
+      line-height: 22px;
+      font-variation-settings: 'opsz' 14;
+      color: var(--header-fg, #333333);
+      transition: color 0.4s ease;
     }
-    body.open .intro { color: #ffffff; }
 
-    /* ── Close ✕ ── */
-    .nav-close {
-      position: fixed;
-      top: 22px;
-      right: 22px;
-      z-index: 10;
-      border: 4px solid #1C1C1C;
-      color: #1C1C1C;
+    .nav { display: flex; margin-left: auto; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      height: 60px;
+      padding: 0 28px;
+      border-radius: 30px;
+      color: var(--header-fg, #000000);
       font-family: 'DM Mono', monospace;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 400;
+      letter-spacing: 0.08em;
       text-decoration: none;
       text-transform: uppercase;
-      padding: 10px 16px;
-      background: #ffffff;
-      cursor: pointer;
-      display: inline-block;
-      transition: background 0.2s, color 0.2s;
+      transition: background 0.2s, color 0.4s ease;
     }
-    .nav-close:hover { background: #1C1C1C; color: #ffffff; }
+    .nav-link:hover { background: var(--nav-hover, rgba(255, 255, 255, 0.6)); }
+    .nav-link.active {
+      background: #ffffff;
+      color: #000000;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Header turns light once the overlay is in */
+    body.open {
+      --header-fg: #ffffff;
+      --rule: rgba(255, 255, 255, 0.15);
+      --nav-hover: rgba(255, 255, 255, 0.15);
+    }
+    body.open .logo circle { fill: #ffffff; }
+    body.open .logo path   { fill: #1C1C1C; }
 
     /* ── "Sup." headline ── */
     .greeting {
       position: fixed;
-      top: 30vh;
-      left: 13vw;
+      top: calc(var(--header-height) + 61px);
+      left: var(--text-left);
       font-size: clamp(58px, 7.65vw, 117px);
       font-weight: 400;
       color: #ffffff;
@@ -94,9 +132,9 @@
     /* ── Contact form bar ── */
     .contact-bar {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: 4px; /* sits inside the frame */
+      left: 4px;
+      right: 4px;
       display: flex;
       align-items: stretch;
       z-index: 10;
@@ -158,14 +196,45 @@
 
     /* ── Sent state ── */
     .contact-bar.sent input { font-style: normal; color: rgba(255,255,255,0.5); }
+
+    /* Narrow desktop: wrap the longer greeting so it clears the nav */
+    @media (min-width: 769px) and (max-width: 960px) {
+      .intro { max-width: 170px; }
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 768px) {
+      :root {
+        --pad-left: 24px;
+        --pad-right: 24px;
+        --text-left: 24px;
+        --header-height: 146px;
+      }
+      /* Nav drops to its own row under the greeting */
+      .header { top: 24px; flex-wrap: wrap; row-gap: 14px; }
+      .header::after { top: 120px; left: 0; }
+      .logo { width: 48px; height: 48px; }
+      .intro { flex: 1; margin-left: 14px; font-size: 15px; line-height: 21px; }
+      .nav { width: 100%; margin-left: -16px; }
+      .nav-link { height: 40px; padding: 0 16px; border-radius: 20px; font-size: 13px; }
+    }
+
+    @media (max-width: 480px) {
+      .intro { font-size: 13px; line-height: 16px; } /* three lines, as tall as the logo */
+      .nav { margin-left: -12px; }
+      .nav-link { padding: 0 12px; font-size: 12px; }
+    }
   </style>
+  <script src="scroll-nav.js" data-page="contact"></script>
 </head>
 <body>
 
   <div class="overlay"></div>
 
+  <div class="frame"></div>
+
   <header class="header">
-    <a href="index.html" class="logo">
+    <a href="index.html" class="logo" aria-label="Home">
       <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="45" cy="45" r="45" fill="black"/>
         <path d="M45.2177 27.3627H44.3194C42.176 27.3627 40.4385 29.1002 40.4385 31.2436C40.4385 33.3869 42.176 35.1244 44.3194 35.1244H45.2177C47.361 35.1244 49.0986 33.3869 49.0986 31.2436C49.0986 29.1002 47.361 27.3627 45.2177 27.3627Z" fill="#F4F4F1"/>
@@ -176,9 +245,13 @@
       Hey there.<br>
       I'm always happy to meet new people.
     </div>
+    <nav class="nav">
+      <a href="index.html" class="nav-link">Hey</a>
+      <a href="work.html" class="nav-link">Work</a>
+      <a href="info.html" class="nav-link">Info</a>
+      <a href="contact.html" class="nav-link active" aria-current="page">Contact</a>
+    </nav>
   </header>
-
-  <a href="index.html" class="nav-close">✕</a>
 
   <h1 class="greeting">Drop me a line.</h1>
 

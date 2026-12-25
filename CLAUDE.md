@@ -27,59 +27,45 @@ Personal portfolio site for Jon Lopkin. Vanilla HTML/CSS/JS — no frameworks, n
 ## Design System
 
 ### Colors
-- `#EDEAE3` — background (warm cream)
-- `#2B2B2B` — primary text
-- `#1C1C1C` — nav/borders/contact overlay
-- `#ffffff` — nav button fill, contact overlay text
-- `#9B9690` — muted/placeholder text
+- `#F4F4F4` — page background (Work slides have their own colors)
 - `#F4F4F1` — logo mark fill (off-white)
+- `#EDEAE3` — cream text on Work's dark Shopify slide
+- `#333333` — primary text
+- `#EBEBEB` — window frame and header divider
+- `#000000` — logo and nav text
+- `#1C1C1C` — contact overlay
+- `#ffffff` — active nav pill, contact overlay text
+- `#9B9690` — muted/placeholder text
 
 ### Typography
 - **DM Sans** — headlines and body (weights: 300, 400, 500)
 - **DM Mono** — nav labels and form labels (weights: 400, 500)
 
 ### Headlines
-- `font-size: clamp(58px, 7.65vw, 117px)` on desktop
-- `font-weight: 400`, `line-height: 0.9`, `letter-spacing: -0.02em`
+- Home: `font-size: min(8.33vw, (100vh - 250px) / 5)` on desktop (120px at 1440×850), `font-weight: 300`, `line-height: 1`, `font-variation-settings: 'opsz' 14`
 
-### Nav Buttons
-- Fixed to viewport corners: WORK (top-right), INFO (bottom-right), CONTACT (bottom-left)
-- `font-family: DM Mono`, uppercase, `font-size: 18px`, `letter-spacing: 0.02em`
-- `border: 4px solid #1C1C1C`, white fill at rest → inverts on hover
-- Active page: filled dark (`.active` class)
-- CONTACT is vertical (`writing-mode: vertical-rl`), rotates 180° → 270° on click with spring easing
+### Frame & Header (same on every page)
+- Frame: 4px `#EBEBEB` edge around the window, 4px inner corner radius (`.frame`)
+- Header: 60px logo, 16px greeting, nav on the right; `top: 54px`, left edge up to 111px, right up to 103px
+- Divider: 2px line under the header (`.header::after`), starts at the greeting and runs off the right edge
+- `--text-left` is the shared left edge for greeting, divider and page content; `--header-height` is where content can start
+- Nav: HEY / WORK / INFO / CONTACT, DM Mono 16px uppercase, `letter-spacing: 0.08em`; current page is a white pill with a soft shadow (`.active`), hover is a faint pill
+- On dark backgrounds (Work's Shopify slide via `body.dark-nav`, Contact via `body.open`) logo, text and divider turn light
 
 ---
 
 ## Key Interactions & Animations
 
-### Home — Particle Convergence (index.html)
-The headline "I make things / come together" is rendered as a Canvas particle animation:
-1. Wait for `document.fonts.ready` (ensures correct glyph shapes from DM Sans)
-2. Draw the h1 text to an offscreen canvas, sample filled pixels every 4px
-3. Spawn particles at random positions, lerp each toward its target pixel (speed: 0.03–0.05)
-4. Once average distance per particle < 0.5px, freeze and trigger UI fade-in
-5. A 10-second global fallback calls `revealUI()` in case the canvas fails
-6. On resize: instantly snap to frozen state at new dimensions (no re-animation)
+### Home — Headline (index.html)
+"The world will / always need / clarity & craft. / That’s why I / still design." is live text in DM Sans Light with fixed line breaks. It fades in once fonts load (2-second fallback).
 
-Two canvas layers:
-- `#bg-canvas` (z-index 0) — 200 ambient drifting dots, wrap at edges, always running
-- `#headline-canvas` (z-index 5) — particle convergence, then frozen dot-grid text
-
-Right-alignment: line 1 ("I make things") is indented so its right edge matches line 2 ("come together"), calculated via `measureText`.
-
-### Home — Tagline Typewriter
-"From [phrase]" cycles through these phrases via type/erase loop (45ms type, 25ms erase):
-- `complexity → simplicity`
-- `chaos → direction`
-- `silos → alignment`
-- `vision → execution`
-- `friction → flow`
-- `concept → shipped`
-- `debate → decision`
-- `scattered → focused`
-
-Starts erasing "0 → 1" after UI fade-in, then cycles randomly (no immediate repeat).
+### Scroll Between Pages (scroll-nav.js)
+- Order: Home → Work → Info → Contact; scrolling up reverses it. Order lives in the `PAGES` array
+- Work scrolls through its slides first; scrolling up from Info lands on Work's last slide
+- One gesture = one page: a scroll only changes page if it began at the page's edge (guards against trackpad momentum)
+- Pages slide vertically via cross-page view transitions; browsers without support just load the page. Contact keeps its own overlay entrance
+- Header and frame stay put during the slide; the white pill glides to the new page's link
+- Works with wheel, trackpad and touch swipes. Contact won't navigate away while a message is typed
 
 ### Contact Page Overlay
 - Dark overlay (`#1C1C1C`) slides in from left: `translateX(-100% → 0)` via `cubic-bezier(0.25, 1, 0.5, 1)` over 0.7s
@@ -88,41 +74,35 @@ Starts erasing "0 → 1" after UI fade-in, then cycles randomly (no immediate re
 - "Drop me a line." headline fades in at 0.4s delay
 - Contact bar fades in at 0.5s delay
 - Form submits via `mailto:jonlopkin@gmail.com` with message pre-filled in body
-- ✕ button top-right returns to `index.html`
-
-### CONTACT Button Spring
-`cubic-bezier(0.34, 1.56, 0.64, 1)` — bounces slightly past 270° then settles. Navigation fires after 600ms to let the animation play.
+- Leave through the nav (HEY goes home); there is no ✕ button
 
 ---
 
 ## Layout Conventions
 
-- `overflow: hidden` on body — everything fits within the viewport, no scrolling
-- All chrome (header, nav) is `position: fixed`
-- Main content area uses padding-based positioning (`padding-left: 33vw; padding-top: 30vh` on home)
-- Header: logo + greeting fixed `top: 72px; left: 100px` on desktop
+- `overflow: hidden` on body — everything fits within the viewport (Info scrolls only if the window is too short); scrolling moves between pages (see Scroll Between Pages)
+- Header is `position: fixed`, except on Info where it scrolls with the page
+- Page content starts at `--text-left` and below `--header-height`
 - `100dvh` used for iOS Safari dynamic viewport (address bar doesn't clip content)
 
 ### Mobile Breakpoints
-- `≤ 768px`: header moves to `top: 24px; left: 24px`, logo shrinks to 48px, headline uses `clamp(28px, 7.5vw, 130px)`, nav buttons use `border-width: 2px`
-- `≤ 480px`: further reduction — logo 40px, smaller font/padding throughout
+- `≤ 768px`: nav moves to its own row under the logo and greeting, logo shrinks to 48px, page content starts at 24px, home headline uses `min(11.5vw, (100vh - 200px) / 5)`
+- `≤ 480px`: tighter nav spacing, 12px nav text
 
 ---
 
 ## Assets
 
 - `JL logo.svg` — custom JL monogram; black circle, off-white paths. Inline SVG used in all pages for color-transition support.
-- `H1-cometogether.svg` — reference/export for the headline text shape.
+- `H1-cometogether.svg` — reference/export for the previous home headline.
 
 ---
 
 ## Technical Decisions
 
 - **No build tools** — edit HTML files directly, open in browser to preview
-- **CSS inline per page** — no shared stylesheet; each page is self-contained
-- **Canvas for headline** — avoids layout/font-render dependencies; reads font metrics live from the DOM so it always matches CSS exactly
+- **CSS inline per page** — no shared stylesheet; the only shared file is `scroll-nav.js`, loaded in each page's `<head>`
 - **`mailto:` for contact** — no backend needed; opens the user's email client with message pre-filled
-- **Resize debounce** — 150ms delay before recalculating canvas on window resize
 
 ---
 
@@ -131,4 +111,3 @@ Starts erasing "0 → 1" after UI fade-in, then cycles randomly (no immediate re
 - Build out `work.html` with actual case studies / project showcases
 - Build out `info.html` with bio and background
 - Consider deploying via GitHub Pages (repo is already set up)
-- Potentially add page-transition animations between routes
