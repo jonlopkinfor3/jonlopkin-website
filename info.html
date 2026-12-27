@@ -7,38 +7,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
-  <style>
+  <style data-shared>
+    /* ── Shared by every page: keep this block the same in all four files ── */
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; }
+    html, body { width: 100%; height: 100%; overscroll-behavior: none; }
 
     body {
-      background-color: #F4F4F4;
       color: #333333;
       font-family: 'DM Sans', sans-serif;
       min-height: 100vh;
-      overflow-x: hidden;
-      overflow-y: auto; /* only scrolls if the window is too short for the bio */
+      overflow: hidden;
     }
+    .nav-live body { transition: background-color 1s ease; } /* backgrounds fade into each other */
 
-    /* ── Window frame ── */
-    .frame {
-      position: fixed;
-      inset: 4px;
-      border-radius: 4px;
-      box-shadow: 0 0 0 8px #EBEBEB; /* fills the 4px edge, corners included */
-      pointer-events: none;
-      z-index: 30;
-    }
-
-    /* ── Header: logo, greeting, nav ── */
     :root {
       --pad-left: clamp(24px, 7.7vw, 111px);
       --pad-right: clamp(24px, 7.15vw, 103px);
-      --text-left: calc(var(--pad-left) + 84px); /* greeting, divider and page content line up here */
-      --header-height: 179px;                    /* down to the divider's bottom edge */
+      --text-left: calc(var(--pad-left) + 84px); /* greeting and page content line up here */
+      --panel-top: 172px;
+      --panel-side: var(--pad-left);
     }
+
+    /* Header: logo and greeting (or a slide's company), nav */
     .header {
-      position: absolute;
+      position: fixed;
       top: 54px;
       left: var(--pad-left);
       right: var(--pad-right);
@@ -48,32 +40,30 @@
       pointer-events: none; /* let scrolling through to the page */
     }
     .header a { pointer-events: auto; }
-    .header::after { /* divider, running off the right edge */
-      content: '';
+    .leads { position: relative; flex: 1; height: 60px; }
+    .lead {
       position: absolute;
-      top: 123px;
-      left: 84px;
-      right: calc(var(--pad-right) * -1);
-      height: 2px;
-      background: var(--rule, #EBEBEB);
-      transition: background 0.4s ease;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
     }
+    .lead.current { opacity: 1; visibility: visible; }
+    .nav-live .lead { transition: opacity 0.25s ease, visibility 0s 0.25s; }
+    .nav-live .lead.current { transition: opacity 0.4s ease 0.2s, visibility 0s 0.2s; }
 
     .logo { width: 60px; height: 60px; flex-shrink: 0; }
     .logo svg { display: block; width: 100%; height: 100%; }
-    .logo circle, .logo path { transition: fill 0.4s ease; }
-
     .intro {
       margin-left: 24px;
       font-size: 16px;
       font-weight: 400;
       line-height: 22px;
       font-variation-settings: 'opsz' 14;
-      color: var(--header-fg, #333333);
-      transition: color 0.4s ease;
     }
 
-    .nav { display: flex; margin-left: auto; }
+    .nav { position: relative; isolation: isolate; display: flex; margin-left: auto; }
     .nav-link {
       display: flex;
       align-items: center;
@@ -90,22 +80,78 @@
       transition: background 0.2s, color 0.4s ease;
     }
     .nav-link:hover { background: var(--nav-hover, rgba(255, 255, 255, 0.6)); }
-    .nav-link.active {
+    .nav-link.active { background: #ffffff; color: #000000; }
+    .nav-ready .nav-link.active { background: none; } /* the gliding pill takes over */
+    .nav-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      border-radius: 30px;
       background: #ffffff;
-      color: #000000;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+    .nav-live .nav-pill { transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), width 0.6s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.6s ease; }
+    body[data-view="home"] .nav-pill, body[data-view="info"] .nav-pill { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.09); }
+
+    body.dark {
+      --header-fg: #ffffff;
+      --nav-hover: rgba(255, 255, 255, 0.15);
     }
 
-    /* ── Main content ── */
-    .content {
-      position: relative;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: calc(var(--header-height) + 32px) var(--pad-right) 32px var(--text-left);
-      z-index: 5;
+    /* Panel: the inner frame that holds the page's content */
+    .panel {
+      position: absolute;
+      top: var(--panel-top);
+      left: var(--panel-side);
+      right: var(--panel-side);
+      bottom: 0;
+      background: #F4F4F4;
+      overflow: hidden;
+      container-type: inline-size;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 20px 24px rgba(0, 0, 0, 0.07);
     }
+    .view { /* one page, or one Work slide */
+      position: absolute;
+      inset: 0;
+      background: #F4F4F4;
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      visibility: hidden;
+    }
+    .view.current { visibility: visible; z-index: 1; }
+    .view.posing { visibility: visible; }
+    .view.posing:not(.current) { opacity: 0; }
+    .crossfade .view { transition: opacity 0.35s ease, visibility 0.35s; opacity: 0; }
+    .crossfade .view.current { opacity: 1; }
+    .wave { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+
+    @media (max-width: 768px) {
+      body { min-height: 100dvh; } /* iOS Safari's address bar doesn't clip content */
+      :root {
+        --pad-left: 24px;
+        --pad-right: 24px;
+        --text-left: 36px;
+        --panel-top: 142px;
+        --panel-side: 16px;
+      }
+      /* Nav drops to its own row under the greeting */
+      .header { top: 24px; flex-wrap: wrap; row-gap: 14px; }
+      .leads { flex: 0 0 100%; height: 48px; }
+      .logo { width: 48px; height: 48px; }
+      .intro { margin-left: 14px; font-size: 15px; line-height: 21px; }
+      .nav { width: 100%; margin-left: -16px; }
+      .nav-link { height: 40px; padding: 0 16px; border-radius: 20px; font-size: 13px; }
+    }
+    @media (max-width: 480px) {
+      .nav { margin-left: -12px; }
+      .nav-link { padding: 0 12px; font-size: 12px; }
+    }
+  </style>
+  <style>
+    /* ── Info ── */
+    .content { padding: 66px 84px 32px calc(var(--text-left) - var(--panel-side)); }
 
     .last-updated {
       font-family: 'DM Mono', monospace;
@@ -158,53 +204,33 @@
       padding-bottom: 4px;
     }
 
-    /* ── Mobile ── */
     @media (max-width: 768px) {
-      body { min-height: 100dvh; }
-      :root {
-        --pad-left: 24px;
-        --pad-right: 24px;
-        --text-left: 24px;
-        --header-height: 146px;
-      }
-      /* Nav drops to its own row under the greeting */
-      .header { top: 24px; flex-wrap: wrap; row-gap: 14px; }
-      .header::after { top: 120px; left: 0; }
-      .logo { width: 48px; height: 48px; }
-      .intro { margin-left: 14px; font-size: 15px; line-height: 21px; }
-      .nav { width: 100%; margin-left: -16px; }
-      .nav-link { height: 40px; padding: 0 16px; border-radius: 20px; font-size: 13px; }
-      .content {
-        padding-bottom: 40px;
-        min-height: 100dvh;
-        justify-content: flex-start;
-      }
+      .content { padding: 28px 20px 32px; }
       .photo-placeholder { width: 100px; height: 100px; }
     }
-
     @media (max-width: 480px) {
-      .nav { margin-left: -12px; }
-      .nav-link { padding: 0 12px; font-size: 12px; }
       .bottom-note { flex-direction: column; align-items: flex-start; gap: 16px; }
     }
   </style>
-  <script src="scroll-nav.js" data-page="info"></script>
+  <script src="scroll-nav.js"></script>
 </head>
-<body>
-
-  <div class="frame"></div>
+<body style="background-color: #EBEBEB" data-view="info">
 
   <header class="header">
-    <a href="index.html" class="logo" aria-label="Home">
-      <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="45" cy="45" r="45" fill="black"/>
-        <path d="M45.2177 27.3627H44.3194C42.176 27.3627 40.4385 29.1002 40.4385 31.2436C40.4385 33.3869 42.176 35.1244 44.3194 35.1244H45.2177C47.361 35.1244 49.0986 33.3869 49.0986 31.2436C49.0986 29.1002 47.361 27.3627 45.2177 27.3627Z" fill="#F4F4F1"/>
-        <path d="M41.8109 43.044V54.6917C41.8109 56.562 41.6326 57.9498 41.2873 58.805C41.1827 59.1154 41.0049 59.4021 40.766 59.6455C40.527 59.889 40.2325 60.0835 39.9023 60.2161C39.3008 60.4387 38.6558 60.5519 38.0049 60.5489C37.4607 60.544 36.9197 60.4724 36.3972 60.3359C35.5023 60.1063 34.4738 59.5771 34.4738 57.5238V56.572H28.9673V57.5471C28.9131 59.2581 29.4471 60.9427 30.4971 62.3726C31.5575 63.7053 33.0985 64.6692 34.86 65.1015C35.8907 65.3535 36.9551 65.4778 38.0235 65.4709C39.386 65.4835 40.7382 65.2574 42.0039 64.8053C44.3283 63.9267 45.9027 62.2861 46.6861 59.9232C47.1094 58.6453 47.3174 56.9281 47.3174 54.7084V42.7278L64.5351 42.7279V25H59.0249V37.7726L25 37.7726V42.7112H41.8109V43.044Z" fill="#F4F4F1"/>
-      </svg>
-    </a>
-    <div class="intro">
-      Hey there.<br>
-      I'm Jon Lopkin.
+    <div class="leads">
+      <div class="lead current" data-for="home info">
+        <a href="index.html" class="logo" aria-label="Home">
+          <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="45" cy="45" r="45" fill="black"/>
+            <path d="M45.2177 27.3627H44.3194C42.176 27.3627 40.4385 29.1002 40.4385 31.2436C40.4385 33.3869 42.176 35.1244 44.3194 35.1244H45.2177C47.361 35.1244 49.0986 33.3869 49.0986 31.2436C49.0986 29.1002 47.361 27.3627 45.2177 27.3627Z" fill="#F4F4F1"/>
+            <path d="M41.8109 43.044V54.6917C41.8109 56.562 41.6326 57.9498 41.2873 58.805C41.1827 59.1154 41.0049 59.4021 40.766 59.6455C40.527 59.889 40.2325 60.0835 39.9023 60.2161C39.3008 60.4387 38.6558 60.5519 38.0049 60.5489C37.4607 60.544 36.9197 60.4724 36.3972 60.3359C35.5023 60.1063 34.4738 59.5771 34.4738 57.5238V56.572H28.9673V57.5471C28.9131 59.2581 29.4471 60.9427 30.4971 62.3726C31.5575 63.7053 33.0985 64.6692 34.86 65.1015C35.8907 65.3535 36.9551 65.4778 38.0235 65.4709C39.386 65.4835 40.7382 65.2574 42.0039 64.8053C44.3283 63.9267 45.9027 62.2861 46.6861 59.9232C47.1094 58.6453 47.3174 56.9281 47.3174 54.7084V42.7278L64.5351 42.7279V25H59.0249V37.7726L25 37.7726V42.7112H41.8109V43.044Z" fill="#F4F4F1"/>
+          </svg>
+        </a>
+        <div class="intro">
+          Hey there.<br>
+          I'm Jon Lopkin.
+        </div>
+      </div>
     </div>
     <nav class="nav">
       <a href="index.html" class="nav-link">Hey</a>
@@ -214,13 +240,15 @@
     </nav>
   </header>
 
-  <main class="content">
-    <p class="last-updated">Last updated: March 2026</p>
-    <p class="bio">For 20+ years I've helped craft and launch B2C &amp; B2B products across a range of industries. I'm fortunate to have worked at the early stages with ambitious startups as well as with global brands. Today, I lead an ambitious team of designers at Shopify. I'm Boston based.</p>
-    <div class="bottom-note">
-      <div class="photo-placeholder"></div>
-      <p class="note-text">This website was created using Claude Code.<br>I sketched the idea with pencil and a notebook.</p>
-    </div>
+  <main class="panel">
+    <section class="view content current" data-view="info" data-bg="#EBEBEB">
+      <p class="last-updated">Last updated: March 2026</p>
+      <p class="bio">For 20+ years I've helped craft and launch B2C &amp; B2B products across a range of industries. I'm fortunate to have worked at the early stages with ambitious startups as well as with global brands. Today, I lead an ambitious team of designers at Shopify. I'm Boston based.</p>
+      <div class="bottom-note">
+        <div class="photo-placeholder"></div>
+        <p class="note-text">This website was created using Claude Code.<br>I sketched the idea with pencil and a notebook.</p>
+      </div>
+    </section>
   </main>
 
 </body>
