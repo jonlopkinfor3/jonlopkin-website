@@ -1,6 +1,6 @@
 // Moves between pages without a reload: the background colors fade into each other,
 // a distortion wave carries the center content across, and the header stays put.
-// Order: Home → Work's slides → Info → Contact. Scrolling, links, dots and Back all use it.
+// Order: Home → Info → Work's slides → Contact, same as the nav. Scrolling, links, dots and Back all use it.
 //
 // Every page is a normal HTML file. This script fetches the others in the background and
 // adds their views (.view), header text (.lead) and styles to the page you are on.
@@ -8,8 +8,8 @@
 (() => {
   const PAGES = [
     { url: 'index.html',   views: ['home'] },
-    { url: 'work.html',    views: ['shopify', 'tripadvisor', 'jibo', 'raizlabs', 'findform'] },
     { url: 'info.html',    views: ['info'] },
+    { url: 'work.html',    views: ['shopify', 'tripadvisor', 'jibo', 'raizlabs', 'findform'] },
     { url: 'contact.html', views: ['contact'] },
   ];
   const ORDER  = PAGES.flatMap(p => p.views);

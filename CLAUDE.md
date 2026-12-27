@@ -48,7 +48,7 @@ Personal portfolio site for Jon Lopkin. Vanilla HTML/CSS/JS — no frameworks, n
 - Panel (`.panel`): the inner frame that holds the content. 111px side margins, top at 172px, 24px top corners, soft shadow, runs off the bottom of the window
 - Header: sits above the panel on the background color. 60px logo, 16px greeting, nav on the right; `top: 54px`, left edge up to 111px, right up to 103px
 - `--panel-top` and `--panel-side` place the panel; `--text-left` is the shared left edge for greeting and page content
-- Nav: HEY / WORK / INFO / CONTACT, DM Mono 16px uppercase, `letter-spacing: 0.08em`; current page is a white pill with a soft shadow (`.active`), hover is a faint pill
+- Nav: HEY / INFO / WORK / CONTACT, DM Mono 16px uppercase, `letter-spacing: 0.08em`; current page is a white pill with a soft shadow (`.active`), hover is a faint pill; an 8px gap (4px on phones) keeps the two from touching
 - On dark backgrounds (Work's Shopify slide and Contact, via `body.dark`) logo and text turn light
 
 ---
@@ -77,7 +77,7 @@ Personal portfolio site for Jon Lopkin. Vanilla HTML/CSS/JS — no frameworks, n
 
 ### Changing Pages (scroll-nav.js + waves.js)
 - Scroll, swipe, arrow keys, nav links, slide dots and Back/Forward all use the same transition
-- Order: Home → Work's five slides → Info → Contact; lives in `PAGES`. Scrolling up reverses it
+- Order: Home → Info → Work's five slides → Contact; lives in `PAGES`. Keep it the same as the nav. Scrolling up reverses it
 - The background colors fade into each other (1s) while a distortion wave carries the panel's content across. Header and nav are never distorted: the header text crossfades and the white pill glides to the new link
 - The wave rises from the bottom going forward, comes down from the top going back, and leaves from the pressed link on nav clicks
 - Speed and color: `WAVE` and `PALETTE` at the top of `scroll-nav.js`
